@@ -4,30 +4,25 @@ Unsupervised domain adaptation (UDA) from lab leaf images (PlantVillage) to fiel
 pipeline combines field-adaptive background recomposition (**FBR**), conditional adversarial adaptation (**CDAN+E**) and
 **Mean Teacher** (MT), and is evaluated on four benchmarks (A–D), each under the protocol of a published study.
 
-**Main results** (seed 42, accuracy %):
+**PlantVillage and Plant Pathology** (seed 42, accuracy %):
 
 
-|      | Original paper                                                                                                  | Source → target                           | Protocol                                | Method (backbone)                       | Accuracy                                                   |
-| ---- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------- | --------------------------------------- | ---------------------------------------------------------- |
-| Ours | This work                                                                                                       | PlantVillage apple → Plant Pathology 2020 | A: held-out 692; B, C: transductive 1730 | FBR + CDAN+E + MT (ResNet-18 / ResNet-50) | A: **96.82** (R18) / **97.54** (R50); B, C: **98.50** (R50) |
-| C    | [Huang and Tsai 2023 (CBPUDA)](https://arxiv.org/abs/2308.07017v1), arXiv, Table IV                             | PlantVillage apple → Plant Pathology 2020 | transductive 1730                       | CBPUDA (ResNet-50)                      | 94.79                                                      |
-| A    | [Jeon et al. 2026](https://www.sciencedirect.com/science/article/pii/S1574954125005886), Ecol. Inform., Table 2 | PlantVillage apple → Plant Pathology 2020 | held-out 692                            | CDAN+E w/ FBR (ResNet-18)               | 91.1 ± 4.22                                                |
-| B    | [Wu et al. 2023 (MSUN)](https://doi.org/10.34133/plantphenomics.0038), Plant Phenomics, Table 6                 | PlantVillage apple → Plant Pathology 2020 | transductive 1730                       | MSUN (ResNet-50)                        | 72.31                                                      |
+| Original paper                                                                                                  | Source → target                           | Protocol                              | Method (backbone)                         | Accuracy                                                 |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
+| [Wu et al. 2023 (MSUN)](https://doi.org/10.34133/plantphenomics.0038), Plant Phenomics, Table 6                 | PlantVillage apple → Plant Pathology 2020 | transductive 1730                     | MSUN (ResNet-50)                          | 72.31                                                    |
+| [Huang and Tsai 2023 (CBPUDA)](https://arxiv.org/abs/2308.07017v1), arXiv, Table IV                             | PlantVillage apple → Plant Pathology 2020 | transductive 1730                     | CBPUDA (ResNet-50)                        | 94.79                                                    |
+| [Jeon et al. 2026](https://www.sciencedirect.com/science/article/pii/S1574954125005886), Ecol. Inform., Table 2 | PlantVillage apple → Plant Pathology 2020 | held-out 692                          | CDAN+E w/ FBR (ResNet-18)                 | 91.1 ± 4.22                                              |
+| This work                                                                                                       | PlantVillage apple → Plant Pathology 2020 | A: held-out 692; B: transductive 1730 | FBR + CDAN+E + MT (ResNet-18 / ResNet-50) | A: **96.82** (R18) / **97.54** (R50); B: **98.50** (R50) |
 
 
-**PlantDoc benchmark** (accuracy %). D uses PlantVillage apple as source and the apple bounding boxes of PlantDoc,
-cropped and hand-filtered into C-PD, as target (transductive: the target is also the test set), ResNet-50.
-Sapkota et al., Zubair et al. and Liu and Zhang use a different protocol (supervised training on PlantDoc labels), so their numbers are reference points, not
-like-for-like comparisons.
+**Plant Village and PlantDoc** (accuracy %)
 
 
-| Bench | Method                                                                                                   | Setting                                                                     | Per class (H / R / S)                     | Apple accuracy             |
-| ----- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------- | -------------------------- |
-| D     | **CDAN+E + MT (ours)**                                                                                   | UDA, PlantVillage apple → C-PD apple, 511 crops, transductive, ResNet-50    | 74.06 / 91.30 / 79.85                     | **80.23**                  |
-| D     | [Zubair et al.](https://doi.org/10.3390/agriengineering7050159), ensemble InceptionResNetV2 + MobileNetV2 + EfficientNetB3 (AgriEngineering 2025, Table 9) | Supervised on PlantDoc (27-way), PlantDoc test split; per-class recall | 88.89 / 50.00 / 100.00 (support 9 / 10 / 10) | 79.3 (23 of 29, derived)   |
-| D     | [Liu and Zhang](https://doi.org/10.32604/cmc.2024.058640), Efficient Swin Transformer (CMC 2025, Table 1, classes 0–2) | Supervised on PlantDoc (27-way); per-class recall; class-index → apple mapping inferred from alphabetical order and supports | 77.77 / 70.00 / 90.00 (support 9 / 10 / 10) | 79.3 (23 of 29, derived)   |
-| D     | [Sapkota et al.](https://arxiv.org/abs/2608.24934), Gemma 4 E4B + ConvNeXt-Tiny (arXiv 2026, Table 5)   | Supervised on PlantDoc (27-way), MLLM zero-shot on CNN top-3, PlantDoc test split | 78 / 60 / 90 (support 9 / 10 / 10)       | 75.9 (22 of 29, derived)   |
-| D     | [MSUN](https://doi.org/10.34133/plantphenomics.0038) (Wu et al. 2023, Plant Phenomics, Table 5, Apple)   | Same as ours                                                                | n/a                                       | 71.45                      |
+| Original paper                                                                                         | Method                                                    | Setting                                                                                                             | Per class (H / R / S)                        | Apple accuracy |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------- |
+| This work                                                                                              | **CDAN+E + MT (ours)**                                    | UDA, PlantVillage apple → C-PD apple, 511 crops, transductive, ResNet-50                                            | 74.06 / 91.30 / 79.85                        | **80.23**      |
+| [Wu et al. 2023 (MSUN)](https://doi.org/10.34133/plantphenomics.0038), Plant Phenomics, Table 5, Apple | MSUN                                                      | Same as ours                                                                                                        | n/a                                          | 71.45          |
+
 
 Classes: apple healthy (H) / rust (R) / scab (S).
 
@@ -43,6 +38,11 @@ Classes: apple healthy (H) / rust (R) / scab (S).
 
 ![FBR plus CDAN+E plus Mean Teacher pipeline](figures/pipeline-fbr-cdane-mt.png)
 
+*Figure 1. Left: FBR turns each lab leaf into a field-style image (SAM mask, refinement, composite onto a real-field
+background). Right: CDAN+E + Mean Teacher on the FBR source and the unlabelled target; two augmentations of each target image
+feed the EMA teacher and the student (the un-augmented third view for the adversarial branch is not drawn). Source:
+[`figures/drawio/pipeline-fbr-cdane-mt.drawio`](figures/drawio/pipeline-fbr-cdane-mt.drawio).*
+
 - **FBR** (before training, cached): each source leaf is segmented with SAM and alpha-composited onto a random patch of an
 unlabelled target image.
 - **CDAN+E**: a discriminator behind a gradient-reversal layer separates domains on the multilinear map `f ⊗ p`; each sample
@@ -50,8 +50,8 @@ is weighted by `1 + exp(-H(p))`.
 - **Mean Teacher**: two augmented views of each target image feed the student and an EMA teacher; `L_cons` is their softmax
 MSE, weighted by `w(t)`. In Pipeline 3 a third, un-augmented view feeds the adversarial branch. Adapted from Ilsever and
 Baz (2024), with consistency on target images only and a late ramp (epoch 100 → 150, final weight 9).
-- Load-bearing details: EMA updates parameters only and the teacher stays in `.train()` so its BatchNorm buffers update;
-model selection reads the teacher, not the student.
+- EMA updates parameters only, the teacher stays in `.train()` so its BatchNorm buffers update, and model selection reads the
+teacher.
 
 ## 2. Experimental setup
 
@@ -77,6 +77,8 @@ MT: EMA 0.99, sigmoid ramp-up. SAM ViT-B or ViT-H. Seed 42. Paired arms share th
 stream (checked by `scripts/rng_probe.py`), so a difference between them is attributable to the loss term that differs.
 
 ## 3. Results
+
+
 
 ### 3.1 Comparison with published methods
 
@@ -116,6 +118,8 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 | D      | CDAN+E + MT (ours)                         | 74.06 / 91.30 / 79.85 | **80.23** |
 
 
+
+
 ### 3.2 Ablation
 
 **Table 4.** Each Δ changes exactly one component between runs that share backbone and SAM model.
@@ -140,8 +144,10 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 
 - **MT adds +2.7 to +6.1 points on top of CDAN+E in every paired run**, more when the starting point is weaker (ViT-B masks).
 - **Mask quality matters more than backbone size**: ViT-H over ViT-B gives up to +4.34, ResNet-50 over ResNet-18 +0.72.
-- **Not run yet**: `src_fbr` and `cdane_raw` (A, B), MT only with a confirmed SAM (A), the other arms in D, a CDAN+E arm and a
-class-balanced sampler in C. FBR's contribution is therefore only known from Jeon et al. (+2.7 for CDAN+E).
+- **Not run yet**: the FBR-free arms (`src_fbr`, `cdane_raw`, `src_raw`), so FBR's own gain is known only from Jeon et al.
+(+2.7 for CDAN+E).
+
+
 
 ## 4. Discussion
 
@@ -154,38 +160,36 @@ transductive (B), above Jeon et al.'s supervised bound of 97.7.
 - **PlantDoc is much harder than Plant Pathology** (internet photos, clutter, several leaves): 80% against the 90s. In D,
 62 of 101 errors are healthy leaves called diseased; 48% of the healthy crops are white-background stock photos, unlike any
 FBR composite.
-- **Balanced predictions.** Every published method on B leaves at least one class far behind; ours stays above 91% per
-class.
+- **Balanced predictions.** Every published method on B leaves a class far behind; ours stays above 91% per class.
 
-**Limitations.** (1) Single seed: Jeon et al. report ±4.22 over five seeds, and sampling error is about ±0.6 points on B,
-±3.5 on D. (2) Gaps to MSUN mix FBR and source set with the method; the missing `cdane_raw` / `src_raw` runs
-would separate them. (3) FBR backgrounds come from target images, which Jeon et al. keep
-disjoint from the adaptation and test sets (see Appendix). (4) CBPUDA is a withdrawn, unreviewed preprint; C is reference
-only, and our compared number uses the balanced source of B.
+**Limitations.** (1) Single seed: Jeon et al. report ±4.22 over five seeds; sampling error is about ±0.6 points on B, ±3.5 on
+D. (2) Gaps to MSUN mix FBR and source set with the method; FBR-free runs would separate them. (3) FBR backgrounds come from
+target images, which Jeon et al. keep disjoint (see Appendix). (4) CBPUDA is a withdrawn preprint; C is reference only.
 
 ## 5. Conclusion
 
-FBR + CDAN+E + Mean Teacher reaches 96.82% (ResNet-18) on Jeon et al.'s held-out benchmark against 91.1 ± 4.22 for their
-CDAN+E w/ FBR, and exceeds the published results on MSUN's Plant Pathology (98.50 vs 72.31) and C-PD apple (80.23 vs 71.45)
-benchmarks. Mean Teacher improves CDAN+E in every paired comparison. The method requires a class-balanced source, and
-multi-seed runs plus the FBR-free arms are needed before attributing gains to individual components.
+FBR + CDAN+E + Mean Teacher reaches 96.82% (ResNet-18) on Jeon et al.'s held-out benchmark (vs 91.1 ± 4.22) and beats MSUN on
+Plant Pathology (98.50 vs 72.31) and C-PD apple (80.23 vs 71.45). Mean Teacher improves CDAN+E in every paired comparison.
+The method needs a class-balanced source; multi-seed and FBR-free runs are needed before crediting individual components.
 
 ## Reproducing
 
-**Notebooks (Colab, GPU).** Set `SAVE_DIR` in §2, then run top to bottom. `SAM_MODEL_TYPE` (`'vit_b'` | `'vit_h'`) selects the
-SAM model, its FBR cache and output folder. Runs write a JSON result, checkpoint every ten epochs and resume after a disconnect.
-The Kaggle token is read from Colab Secrets (`KAGGLE_API_TOKEN`) or the environment, never from the notebook.
+**Notebook (Colab, GPU).** [`notebooks/Experiments.ipynb`](notebooks/Experiments.ipynb) holds experiments A, B and D with their
+saved outputs. Set `SAVE_DIR` in §2, then run the parts you need. `SAM_MODEL_TYPE` (`'vit_b'` | `'vit_h'`) selects the SAM model,
+its FBR cache and output folder. Runs write a JSON result, checkpoint every ten epochs and resume after a disconnect. The Kaggle
+token is read from Colab Secrets (`KAGGLE_API_TOKEN`) or the environment, never from the notebook.
 
 
-| Result                                              | Notebook                                                             | Settings                                                                                                                                        |
-| --------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A (89.74 / 95.81 / 91.04; 94.08 / 96.82; R50 97.54) | `[A_apple_heldout.ipynb](notebooks/A_apple_heldout.ipynb)`           | `vit_b` (cache `fbr_cache`) or `vit_h` (`fbr_h_cache`); §5.3–5.5, R50 in §5.7                                                                   |
-| B (92.95 / 98.50)                                   | `[B_apple_transductive.ipynb](notebooks/B_apple_transductive.ipynb)` | `vit_h`, §5.8                                                                                                                                   |
-| C (77.86)                                           | `[C_apple_cbpuda.ipynb](notebooks/C_apple_cbpuda.ipynb)`             | `vit_h`, `CBP_TRAIN_ON_ALL_SOURCE = True`, §5.8                                                                                                 |
-| D (80.23)                                           | `[D_apple_plantdoc.ipynb](notebooks/D_apple_plantdoc.ipynb)`         | `vit_h`, `PROTOCOL = 'transductive'`, `CPD_FILTER_DONE = True`, `exclude.txt` and `fbr_bg_keep.txt` on Drive, §8 with `RUN_ARMS = ['cdane_mt']` |
+| Result                                              | Where in `Experiments.ipynb`    | Settings                                                                                                                                        |
+| --------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| A (89.74 / 95.81 / 91.04; 94.08 / 96.82; R50 97.54) | Part I, then Part II (§5.3–5.7) | `vit_b` (cache `fbr_cache`) or `vit_h` (`fbr_h_cache`); R50 in §5.7                                                                             |
+| B (92.95 / 98.50)                                   | Part I, then Part III (§5.8)    | `vit_h`                                                                                                                                         |
+| D (80.23)                                           | Part IV (own runtime)           | `vit_h`, `PROTOCOL = 'transductive'`, `CPD_FILTER_DONE = True`, `exclude.txt` and `fbr_bg_keep.txt` on Drive, §8 with `RUN_ARMS = ['cdane_mt']` |
 
 
-`[Experiments_Summary.ipynb](notebooks/Experiments_Summary.ipynb)` rebuilds the tables and charts without training.
+Part I (shared setup, FBR, models, `train_cdane`) runs once for A and B. Part IV redefines its own globals, so run it in a fresh
+runtime. Part V rebuilds the ablation and comparison tables and charts from recorded numbers, without training. The C (CBPUDA)
+run is not in the notebook; its numbers above are kept for reference only.
 
 `plantuda` **package (command line).** A tested re-implementation of A's two paired arms (`cdane`, `mt`, ResNet-18); its
 numbers are not the ones above.
@@ -199,8 +203,7 @@ python scripts/train.py --arm cdane && python scripts/train.py --arm mt
 python scripts/compare.py
 ```
 
-Datasets, caches and checkpoints live under `$UDA_SAVE_DIR` and are never committed. Diagrams are generated from
-`figures/pipeline-cdane-vs-mt.html` by `python scripts/export_figures.py`. See `CLAUDE.md` for a map of the code.
+Datasets, caches and checkpoints live under `$UDA_SAVE_DIR` and are never committed. See `CLAUDE.md` for a map of the code.
 
 ## Appendix: Alignment with published baselines
 
@@ -210,13 +213,12 @@ and the **FBR background pool**: Jeon et al. take backgrounds from PPD images di
 here they come from the 1038-image target split itself, so each target image serves as both background donor and
 adaptation sample.
 - **B, D — MSUN (comparable under its protocol).** Same domain pair, transductive evaluation and ResNet-50; MSUN uses raw
-source images and SGD for 200 epochs, and publishes no code. MSUN's Table 2 class counts are copied from its corn table,
-but weighting its per-class accuracies by PP2020's counts (592 / 622 / 516) reproduces its "Average" within 0.5 points for
-six of eight methods, so the target is very likely the same 1730 images. Table 5's Apple column comes from a single-species
-run, so it is the same 3-class task as D. MSUN's apple source is 46% healthy, ours balanced.
-- **C — CBPUDA (reference only).** arXiv:2308.07017 v1 was withdrawn by its authors in v2 and never published. Its baseline,
-DANN and MRAN rows are identical to MSUN's Table 6, and its "AVG" matches neither the class mean nor the accuracy computed
-from its per-class values.
+source images and SGD for 200 epochs, and publishes no code. Its Table 2 class counts are copied from its corn table, but
+weighting its per-class accuracies by PP2020's counts (592 / 622 / 516) reproduces its "Average" within 0.5 points for six
+of eight methods, so the target is very likely the same 1730 images. Table 5's Apple column is a single-species 3-class run,
+the same task as D. MSUN's apple source is 46% healthy, ours balanced.
+- **C — CBPUDA (reference only).** arXiv:2308.07017 v1 was withdrawn in v2 and never published; its baseline, DANN and MRAN
+rows are identical to MSUN's Table 6, and its "AVG" matches neither the class mean nor the accuracy from its per-class values.
 
 ## References
 
