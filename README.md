@@ -191,6 +191,14 @@ Part I (shared setup, FBR, models, `train_cdane`) runs once for A and B. Part IV
 runtime. Part V rebuilds the ablation and comparison tables and charts from recorded numbers, without training. The C (CBPUDA)
 run is not in the notebook; its numbers above are kept for reference only.
 
+**Re-running the apple papers from the literature sheet.**
+[`notebooks/Reproduce_Apple_Papers.ipynb`](notebooks/Reproduce_Apple_Papers.ipynb) re-runs, apple only, the papers in
+the literature sheet that have public data and enough protocol to rebuild, and prints each result next to the paper's:
+Jeon et al. 2026 (Table 2 and 3, five seeds, their 825 / 900 / 600 split counts with a disjoint 230-image FBR background
+pool), Ilsever and Baz 2024 (Table 14 with the authors' own code and data split) and Ferdi 2024 (Table III and IV,
+MobileNetV2 with U2-Net background removal). Each part lists the choices the paper leaves open. It uses
+`plantuda.data.protocols` and `plantuda.engine.baselines` (source-only and DANN trainers).
+
 `plantuda` **package (command line).** A tested re-implementation of A's two paired arms (`cdane`, `mt`, ResNet-18); its
 numbers are not the ones above.
 
