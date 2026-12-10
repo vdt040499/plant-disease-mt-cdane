@@ -11,7 +11,11 @@ from plantuda.data.splits import (
     load_cached_fbr_samples,
 )
 from plantuda.data.loaders import Loaders, make_loader, build_loaders
-from plantuda.data.protocols import build_loaders_from_splits, jeon_split_ppd
+from plantuda.data.protocols import (
+    build_loaders_from_splits,
+    ferdi_split_ppd,
+    jeon_split_ppd,
+)
 
 __all__ = [
     "TRAIN_TRANSFORM",
@@ -29,4 +33,5 @@ __all__ = [
     "build_loaders",
     "build_loaders_from_splits",
     "jeon_split_ppd",
+    "ferdi_split_ppd",
 ]

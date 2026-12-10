@@ -90,3 +90,34 @@ def test_dann_runs_and_selects_inside_window(loaders):
     assert r.arm == "DANN"
     assert r.best_epoch == 2
     assert 0.0 <= r.acc_selected <= 100.0
+
+
+def test_ferdi_split_matches_the_csv_recipe():
+    """Same images as the notebook's original pandas recipe, and 930/309/309/182."""
+    import numpy as np
+    from sklearn.model_selection import train_test_split
+
+    from plantuda.data.protocols import ferdi_split_ppd
+
+    # Interleaved like train.csv rows; ids are not in sorted order.
+    ppd = [(f"images/Train_{(i * 7919) % 1730}.jpg", i % 3) for i in range(1730)]
+    counts = Counter(l for _, l in ppd)
+    ppd = [s for s in ppd if s[1] != 0 or counts[0] >= 516]
+    train, val, test, unused = ferdi_split_ppd(ppd, seed=42)
+    assert (len(train), len(val), len(test)) == (930, 309, 309)
+    assert [Counter(l for _, l in part)[0] for part in (train, val, test)] == [310, 103, 103]
+    assert len(unused) == len(ppd) - 1548
+    used = {p for p, _ in train + val + test}
+    assert not used & {p for p, _ in unused}
+
+    # Reference: per class, rng.choice over the ids, sorted, then 6:2:2.
+    rng = np.random.RandomState(42)
+    items = []
+    for label in range(3):
+        ids = [p.split("/")[-1][:-4] for p, l in ppd if l == label]
+        ids = sorted(rng.choice(ids, 516, replace=False).tolist())
+        items += [(f"images/{i}.jpg", label) for i in ids]
+    ref_train, rest = train_test_split(items, train_size=930, stratify=[l for _, l in items], random_state=42)
+    _, ref_test = train_test_split(rest, test_size=309, stratify=[l for _, l in rest], random_state=42)
+    assert [tuple(s) for s in ref_train] == train
+    assert [tuple(s) for s in ref_test] == test

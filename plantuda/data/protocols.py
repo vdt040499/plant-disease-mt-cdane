@@ -8,6 +8,7 @@ reproduction notebook needs other splits, so this module builds the same
 
 from __future__ import annotations
 
+import os
 from typing import List, Sequence, Tuple
 
 from torch.utils.data import Subset
@@ -23,6 +24,10 @@ from plantuda.data.transforms import TRAIN_TRANSFORM, VAL_TRANSFORM
 JEON_N_TARGET = 900
 JEON_N_TEST = 600
 JEON_PV_PER_CLASS = 275  # 3 x 275 = 825; cedar apple rust has only 275 images
+
+# Ferdi 2024 (arXiv:2412.01854), Table I: 516 random images per class from
+# PlantPathology 2020, split 6 : 2 : 2 into 930 / 309 / 309.
+FERDI_PER_CLASS = 516
 
 
 def _stratified_take(
@@ -62,6 +67,54 @@ def jeon_split_ppd(
     test, rest = _stratified_take(ppd_samples, n_test, seed)
     target, bg_pool = _stratified_take(rest, n_target, seed)
     return target, test, bg_pool
+
+
+def _image_id(path: str) -> str:
+    return os.path.splitext(os.path.basename(path))[0]
+
+
+def ferdi_split_ppd(
+    ppd_samples: Sequence[Sample],
+    per_class: int = FERDI_PER_CLASS,
+    seed: int = 42,
+) -> Tuple[List[Sample], List[Sample], List[Sample], List[Sample]]:
+    """Ferdi's 930 / 309 / 309 split, plus the images it leaves unused.
+
+    Per class, in label order, ``per_class`` images are drawn with one shared
+    ``RandomState(seed)`` and sorted by image id; the 1548 images are then
+    split 60 / 20 / 20 (930 / 309 / 309), stratified. `ppd_samples` must be in train.csv order,
+    as `load_ppd_samples` returns them: the draw depends on that order.
+
+    Returns:
+        ``(train, val, test, unused)``. `unused` (182 images on the real data)
+        is disjoint from all three and serves as the FBR background pool when
+        a UDA method is scored on Ferdi's test set.
+    """
+    import numpy as np
+    from sklearn.model_selection import train_test_split  # local: heavy import
+
+    rng = np.random.RandomState(seed)
+    labels = sorted({l for _, l in ppd_samples})
+    items: List[Sample] = []
+    for label in labels:
+        paths = [p for p, l in ppd_samples if l == label]
+        picked = sorted(rng.choice(len(paths), per_class, replace=False).tolist(),
+                        key=lambda i: _image_id(paths[i]))
+        items += [(paths[i], label) for i in picked]
+    # Table I counts per class: 310 / 103 / 103. A plain train_size=0.6 would
+    # floor 928.8 to 928 and give 928 / 310 / 310.
+    n_eval = round(0.2 * per_class)
+    n_test = len(labels) * n_eval
+    n_train = len(items) - 2 * n_test
+    train, rest = train_test_split(
+        items, train_size=n_train, stratify=[l for _, l in items], random_state=seed
+    )
+    val, test = train_test_split(
+        rest, test_size=n_test, stratify=[l for _, l in rest], random_state=seed
+    )
+    chosen = {p for p, _ in items}
+    unused = [s for s in ppd_samples if s[0] not in chosen]
+    return list(train), list(val), list(test), unused
 
 
 def build_loaders_from_splits(
