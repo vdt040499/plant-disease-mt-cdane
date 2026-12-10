@@ -12,7 +12,7 @@ pipeline combines field-adaptive background recomposition (**FBR**), conditional
 | [Wu et al. 2023 (MSUN)](https://doi.org/10.34133/plantphenomics.0038), Plant Phenomics, Table 6                 | PlantVillage apple → Plant Pathology 2020 | transductive 1730                     | MSUN (ResNet-50)                          | 72.31                                                    |
 | [Huang and Tsai 2023 (CBPUDA)](https://arxiv.org/abs/2308.07017v1), arXiv, Table IV                             | PlantVillage apple → Plant Pathology 2020 | transductive 1730                     | CBPUDA (ResNet-50)                        | 94.79                                                    |
 | [Jeon et al. 2026](https://www.sciencedirect.com/science/article/pii/S1574954125005886), Ecol. Inform., Table 2 | PlantVillage apple → Plant Pathology 2020 | held-out 692                          | CDAN+E w/ FBR (ResNet-18)                 | 91.1 ± 4.22                                              |
-| This work                                                                                                       | PlantVillage apple → Plant Pathology 2020 | A: held-out 692; B: transductive 1730 | FBR + CDAN+E + MT (ResNet-18 / ResNet-50) | A: **96.82** (R18) / **97.54** (R50); B: **98.50** (R50) |
+| This work                                                                                                       | PlantVillage apple → Plant Pathology 2020 | A: held-out 692; B: transductive 1730 | FBR + CDAN+E + MT (ResNet-18 / ResNet-50) | A: **96.24** (R18) / **97.54** (R50); B: **98.50** (R50) |
 
 
 **Plant Village and PlantDoc** (accuracy %)
@@ -94,7 +94,7 @@ CDAN+E is the direct counterpart of theirs and falls inside their range.
 | CDAN+E w/o FBR                         | 88.4 ± 6.57 | –                 |
 | CDAN+E w/ FBR (SAM ViT-B / ViT-H)      | 91.1 ± 4.22 | 89.74 / 94.08     |
 | MT only w/ FBR                         | –           | 91.04             |
-| CDAN+E + MT w/ FBR (SAM ViT-B / ViT-H) | –           | **95.81 / 96.82** |
+| CDAN+E + MT w/ FBR (SAM ViT-B / ViT-H) | –           | **95.81 / 96.24** |
 | Real-to-Real (supervised upper bound)  | 97.7 ± 0.77 | –                 |
 
 
@@ -130,8 +130,8 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 | A   | CDAN+E                       | R18      | ViT-B ‡       | 89.74    |                                        |
 | A   | CDAN+E + MT                  | R18      | ViT-B ‡       | 95.81    | + MT: **+6.07**                        |
 | A   | CDAN+E                       | R18      | ViT-H §       | 94.08    | SAM B → H: +4.34                       |
-| A   | CDAN+E + MT                  | R18      | ViT-H §       | 96.82    | + MT: **+2.74**; SAM B → H: +1.01      |
-| A   | CDAN+E + MT                  | R50      | ViT-H §       | 97.54    | R18 → R50: +0.72                       |
+| A   | CDAN+E + MT                  | R18      | ViT-H §       | 96.24    | + MT: **+2.16**; SAM B → H: +0.43      |
+| A   | CDAN+E + MT                  | R50      | ViT-H §       | 97.54    | R18 → R50: +1.30                       |
 | A   | MT only                      | R18      | unconfirmed ‖ | 91.04    |                                        |
 | B   | CDAN+E                       | R50      | ViT-H ‡       | 92.95    |                                        |
 | B   | CDAN+E + MT                  | R50      | ViT-H ‡       | 98.50    | + MT: **+5.55**                        |
@@ -139,11 +139,13 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 
 
 † Constant from an earlier run, configuration not recorded. ‡ SAM model from earlier notes (B: cache `fbr_h_cache`).
-§ From the earlier README, not in saved notebook outputs. ‖ 90.03, quoted earlier, is this run's *student*; the teacher is
+§ Saved outputs of earlier Drive notebooks, not of `Experiments.ipynb` (R18: `Copy of Plant_Disease_MT_CDANE (2).ipynb`;
+R50: `Plant_Disease_MT_CDANE_Final.ipynb`). The R18 CDAN+E + MT run's final *student* scored 96.82, quoted earlier; the
+teacher, which selection reads, 96.24. ‖ 90.03, quoted earlier, is this run's *student*; the teacher is
 91.04. †† C also selects on training loss and uses its own FBR cache.
 
-- **MT adds +2.7 to +6.1 points on top of CDAN+E in every paired run**, more when the starting point is weaker (ViT-B masks).
-- **Mask quality matters more than backbone size**: ViT-H over ViT-B gives up to +4.34, ResNet-50 over ResNet-18 +0.72.
+- **MT adds +2.2 to +6.1 points on top of CDAN+E in every paired run**, more when the starting point is weaker (ViT-B masks).
+- **Mask quality matters more than backbone size**: ViT-H over ViT-B gives up to +4.34, ResNet-50 over ResNet-18 +1.30.
 - **Not run yet**: the FBR-free arms (`src_fbr`, `cdane_raw`, `src_raw`), so FBR's own gain is known only from Jeon et al.
 (+2.7 for CDAN+E).
 
@@ -168,7 +170,7 @@ target images, which Jeon et al. keep disjoint (see Appendix). (4) CBPUDA is a w
 
 ## 5. Conclusion
 
-FBR + CDAN+E + Mean Teacher reaches 96.82% (ResNet-18) on Jeon et al.'s held-out benchmark (vs 91.1 ± 4.22) and beats MSUN on
+FBR + CDAN+E + Mean Teacher reaches 96.24% (ResNet-18) on Jeon et al.'s held-out benchmark (vs 91.1 ± 4.22) and beats MSUN on
 Plant Pathology (98.50 vs 72.31) and C-PD apple (80.23 vs 71.45). Mean Teacher improves CDAN+E in every paired comparison.
 The method needs a class-balanced source; multi-seed and FBR-free runs are needed before crediting individual components.
 
@@ -182,7 +184,7 @@ token is read from Colab Secrets (`KAGGLE_API_TOKEN`) or the environment, never 
 
 | Result                                              | Where in `Experiments.ipynb`    | Settings                                                                                                                                        |
 | --------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A (89.74 / 95.81 / 91.04; 94.08 / 96.82; R50 97.54) | Part I, then Part II (§5.3–5.7) | `vit_b` (cache `fbr_cache`) or `vit_h` (`fbr_h_cache`); R50 in §5.7                                                                             |
+| A (89.74 / 95.81 / 91.04; 94.08 / 96.24; R50 97.54) | Part I, then Part II (§5.3–5.7) | `vit_b` (cache `fbr_cache`) or `vit_h` (`fbr_h_cache`); R50 in §5.7                                                                             |
 | B (92.95 / 98.50)                                   | Part I, then Part III (§5.8)    | `vit_h`                                                                                                                                         |
 | D (80.23)                                           | Part IV (own runtime)           | `vit_h`, `PROTOCOL = 'transductive'`, `CPD_FILTER_DONE = True`, `exclude.txt` and `fbr_bg_keep.txt` on Drive, §8 with `RUN_ARMS = ['cdane_mt']` |
 
