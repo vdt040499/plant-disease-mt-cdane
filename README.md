@@ -192,7 +192,8 @@ token is read from Colab Secrets (`KAGGLE_API_TOKEN`) or the environment, never 
 Part I (shared setup, FBR, models, `train_cdane`) runs once for A and B. Part IV redefines its own globals, so run it in a fresh
 runtime. Part V rebuilds the ablation and comparison tables and charts from recorded numbers, without training. Part VI copies,
 verbatim and not runnable, the code and saved outputs of the README runs made in older notebooks (source only, A with ViT-H,
-C), so the older notebooks can be deleted without losing the evidence.
+C), so the older notebooks can be deleted without losing the evidence. Part VII (own runtime) scores the method on the
+protocols of the 2024–2025 apple papers, the same cells as `Reproduce_Apple_Papers.ipynb` below, sharing its results folder.
 
 **Scoring the method on the apple papers' protocols.**
 [`notebooks/Reproduce_Apple_Papers.ipynb`](notebooks/Reproduce_Apple_Papers.ipynb) scores CDAN+E + Mean Teacher, apple
