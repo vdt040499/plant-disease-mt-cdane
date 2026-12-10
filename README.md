@@ -132,17 +132,16 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 | A   | CDAN+E                       | R18      | ViT-H §       | 94.08    | SAM B → H: +4.34                       |
 | A   | CDAN+E + MT                  | R18      | ViT-H §       | 96.24    | + MT: **+2.16**; SAM B → H: +0.43      |
 | A   | CDAN+E + MT                  | R50      | ViT-H §       | 97.54    | R18 → R50: +1.30                       |
-| A   | MT only                      | R18      | unconfirmed ‖ | 91.04    |                                        |
+| A   | MT only                      | R18      | ViT-H ‖       | 91.04    |                                        |
 | B   | CDAN+E                       | R50      | ViT-H ‡       | 92.95    |                                        |
 | B   | CDAN+E + MT                  | R50      | ViT-H ‡       | 98.50    | + MT: **+5.55**                        |
 | C   | CDAN+E + MT, uncapped source | R50      | ViT-H         | 77.86    | vs B: −20.64 (not single-component ††) |
 
 
-† Constant from an earlier run, configuration not recorded. ‡ SAM model from earlier notes (B: cache `fbr_h_cache`).
-§ Saved outputs of earlier Drive notebooks, not of `Experiments.ipynb` (R18: `Copy of Plant_Disease_MT_CDANE (2).ipynb`;
-R50: `Plant_Disease_MT_CDANE_Final.ipynb`). The R18 CDAN+E + MT run's final *student* scored 96.82, quoted earlier; the
-teacher, which selection reads, 96.24. ‖ 90.03, quoted earlier, is this run's *student*; the teacher is
-91.04. †† C also selects on training loss and uses its own FBR cache.
+† ResNet-18 without FBR or adaptation, same split as A; output archived in `Experiments.ipynb` Part VI.1. ‡ SAM model from earlier notes (B: cache `fbr_h_cache`).
+§ R18: run in an earlier notebook, output archived in `Experiments.ipynb` Part VI.2; R50: §5.7. The R18 CDAN+E + MT run's
+final *student* scored 96.82, quoted earlier; the teacher, which selection reads, 96.24. ‖ 90.03, quoted earlier, is this
+run's *student*; the teacher is 91.04. Its run read the ViT-H cache (`fbr_h_cache`, Part VI.3). †† C also selects on training loss and uses its own FBR cache.
 
 - **MT adds +2.2 to +6.1 points on top of CDAN+E in every paired run**, more when the starting point is weaker (ViT-B masks).
 - **Mask quality matters more than backbone size**: ViT-H over ViT-B gives up to +4.34, ResNet-50 over ResNet-18 +1.30.
@@ -176,22 +175,24 @@ The method needs a class-balanced source; multi-seed and FBR-free runs are neede
 
 ## Reproducing
 
-**Notebook (Colab, GPU).** [`notebooks/Experiments.ipynb`](notebooks/Experiments.ipynb) holds experiments A, B and D with their
-saved outputs. Set `SAVE_DIR` in §2, then run the parts you need. `SAM_MODEL_TYPE` (`'vit_b'` | `'vit_h'`) selects the SAM model,
+**Notebook (Colab, GPU).** [`notebooks/Experiments.ipynb`](notebooks/Experiments.ipynb) holds experiments A, B, C and D with their
+saved outputs, so every number above has its output there. Set `SAVE_DIR` in §2, then run the parts you need. `SAM_MODEL_TYPE` (`'vit_b'` | `'vit_h'`) selects the SAM model,
 its FBR cache and output folder. Runs write a JSON result, checkpoint every ten epochs and resume after a disconnect. The Kaggle
 token is read from Colab Secrets (`KAGGLE_API_TOKEN`) or the environment, never from the notebook.
 
 
 | Result                                              | Where in `Experiments.ipynb`    | Settings                                                                                                                                        |
 | --------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A (89.74 / 95.81 / 91.04; 94.08 / 96.24; R50 97.54) | Part I, then Part II (§5.3–5.7) | `vit_b` (cache `fbr_cache`) or `vit_h` (`fbr_h_cache`); R50 in §5.7                                                                             |
+| A (89.74 / 95.81 / 91.04; 94.08 / 96.24; R50 97.54) | Part I, then Part II (§5.3–5.7) | `vit_b` (cache `fbr_cache`) or `vit_h` (`fbr_h_cache`); R50 in §5.7; ViT-H R18 outputs and source only (60.40) in Part VI                     |
 | B (92.95 / 98.50)                                   | Part I, then Part III (§5.8)    | `vit_h`                                                                                                                                         |
+| C (77.86)                                           | Part VI.4 (archived output)     | `vit_h`, all 2550 PlantVillage apple images as source, ResNet-50, selection on training loss                                                     |
 | D (80.23)                                           | Part IV (own runtime)           | `vit_h`, `PROTOCOL = 'transductive'`, `CPD_FILTER_DONE = True`, `exclude.txt` and `fbr_bg_keep.txt` on Drive, §8 with `RUN_ARMS = ['cdane_mt']` |
 
 
 Part I (shared setup, FBR, models, `train_cdane`) runs once for A and B. Part IV redefines its own globals, so run it in a fresh
-runtime. Part V rebuilds the ablation and comparison tables and charts from recorded numbers, without training. The C (CBPUDA)
-run is not in the notebook; its numbers above are kept for reference only.
+runtime. Part V rebuilds the ablation and comparison tables and charts from recorded numbers, without training. Part VI copies,
+verbatim and not runnable, the code and saved outputs of the README runs made in older notebooks (source only, A with ViT-H,
+C), so the older notebooks can be deleted without losing the evidence.
 
 **Scoring the method on the apple papers' protocols.**
 [`notebooks/Reproduce_Apple_Papers.ipynb`](notebooks/Reproduce_Apple_Papers.ipynb) scores CDAN+E + Mean Teacher, apple
