@@ -198,10 +198,12 @@ protocols of the 2024–2025 apple papers, the same cells as `Reproduce_Apple_Pa
 **Scoring the method on the apple papers' protocols.**
 [`notebooks/Reproduce_Apple_Papers.ipynb`](notebooks/Reproduce_Apple_Papers.ipynb) scores CDAN+E + Mean Teacher, apple
 only, on the protocols of the 2024–2025 papers in the literature sheet, and prints each result next to the paper's.
-Part A re-runs Jeon et al. 2026 (Table 2 and 3, five seeds, their 825 / 900 / 600 split counts with a disjoint 230-image
-FBR background pool) and adds this method on the same split. Part B rebuilds Ferdi 2024's 930 / 309 / 309 split
-(`plantuda.data.ferdi_split_ppd`) and trains on the 930 images without their labels; Ferdi's supervised accuracy (Table
-III and IV) is the upper reference. Each part lists the choices the paper leaves open.
+It is ordered by paper: §0 shared setup and data, §1 Ferdi 2024, §2 Jeon et al. 2026, §3 summary. Each paper section has
+the same steps: settings cell (seeds, arms), data split, FBR, training, comparison.
+§1 rebuilds Ferdi 2024's 930 / 309 / 309 split (`plantuda.data.ferdi_split_ppd`) and trains on the 930 images without
+their labels (default: one seed, CDAN+E + Mean Teacher only); Ferdi's supervised accuracy (Table III and IV) is the upper
+reference. §2 re-runs Jeon et al. 2026 (Table 2 and 3, five seeds, their 825 / 900 / 600 split counts with a disjoint
+230-image FBR background pool) and adds this method on the same split. Each section lists the choices the paper leaves open.
 
 `plantuda` **package (command line).** A tested re-implementation of A's two paired arms (`cdane`, `mt`, ResNet-18); its
 numbers are not the ones above.
