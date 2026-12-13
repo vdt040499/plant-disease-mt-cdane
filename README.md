@@ -2,7 +2,8 @@
 
 Unsupervised domain adaptation (UDA) from lab leaf images (PlantVillage) to field images, where no field labels exist. The
 pipeline combines field-adaptive background recomposition (**FBR**), conditional adversarial adaptation (**CDAN+E**) and
-**Mean Teacher** (MT), and is evaluated on four benchmarks (A–D), each under the protocol of a published study.
+**Mean Teacher** (MT), and is evaluated on four benchmarks (A–D), each under the protocol of a published study, plus a one-seed check (E) on a
+split rebuilt from Ferdi 2024.
 
 **PlantVillage and Plant Pathology** (seed 42, accuracy %):
 
@@ -12,7 +13,8 @@ pipeline combines field-adaptive background recomposition (**FBR**), conditional
 | [Wu et al. 2023 (MSUN)](https://doi.org/10.34133/plantphenomics.0038), Plant Phenomics, Table 6                 | PlantVillage apple → Plant Pathology 2020 | transductive 1730                     | MSUN (ResNet-50)                          | 72.31                                                    |
 | [Huang and Tsai 2023 (CBPUDA)](https://arxiv.org/abs/2308.07017v1), arXiv, Table IV                             | PlantVillage apple → Plant Pathology 2020 | transductive 1730                     | CBPUDA (ResNet-50)                        | 94.79                                                    |
 | [Jeon et al. 2026](https://www.sciencedirect.com/science/article/pii/S1574954125005886), Ecol. Inform., Table 2 | PlantVillage apple → Plant Pathology 2020 | held-out 692                          | CDAN+E w/ FBR (ResNet-18)                 | 91.1 ± 4.22                                              |
-| This work                                                                                                       | PlantVillage apple → Plant Pathology 2020 | A: held-out 692; B: transductive 1730 | FBR + CDAN+E + MT (ResNet-18 / ResNet-50) | A: **96.24** (R18) / **97.54** (R50); B: **98.50** (R50) |
+| [Ferdi 2024](https://arxiv.org/abs/2412.01854), arXiv, Table III                                                | Plant Pathology 2020 apple, labelled (supervised) | held-out 309 (rebuilt split)  | MobileNetV2, 930 labelled field images    | 95.79                                                    |
+| This work                                                                                                       | PlantVillage apple → Plant Pathology 2020 | A: held-out 692; B: transductive 1730; E: held-out 309 | FBR + CDAN+E + MT (ResNet-18 / ResNet-50) | A: **96.24** (R18) / **97.54** (R50); B: **98.50** (R50); E: **95.15** (R18, one seed) |
 
 
 **Plant Village and PlantDoc** (accuracy %)
@@ -65,6 +67,7 @@ teacher.
 | B   | same as A                                            | all 1730 PPD                            | same 1730    | ResNet-50 | MSUN, Table 6         |
 | C   | PV apple, **all 2550** (1645 / 275 / 630), no val    | all 1730 PPD                            | same 1730    | ResNet-50 | CBPUDA, Table IV      |
 | D   | same as A                                            | C-PD apple, 511 crops (239 / 138 / 134) | same 511     | ResNet-50 | MSUN, Table 5 (Apple) |
+| E   | PV apple, 825 (275 per class), 75 / 25 train / val   | 930 PPD (Ferdi's train images, labels unused) | 309 held-out | ResNet-18 | Ferdi 2024, Table III (supervised) |
 
 
 Classes are healthy / rust / scab. PPD = Plant Pathology 2020 with the 91
@@ -120,6 +123,25 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 
 
 
+**Table 3b.** Benchmark E, ResNet-18, split rebuilt from Ferdi 2024 (825 PlantVillage source images, 930 unlabelled field
+images, 309 held-out test images), seed 42, one run each. Ferdi trains on the 930 field images *with* labels, so their
+numbers are a supervised upper reference, not a like-for-like comparison.
+
+
+| Method                                              | Field labels used | Accuracy (309 test) |
+| --------------------------------------------------- | ----------------- | ------------------- |
+| Ferdi 2024, dataset_1, Adam (Table III)             | 930               | 95.79               |
+| Ferdi 2024, dataset_2, background removed (Table IV) | 930               | 98.71               |
+| CDAN+E w/ FBR (ours)                                | 0                 | 84.79               |
+| CDAN+E + MT w/ FBR (ours)                           | 0                 | **95.15**           |
+
+
+One image is 0.32 points: ours is 294 / 309, Ferdi's dataset_1 is 296 / 309, so the two are 2 images apart, well inside the
+±2.4-point 95% binomial interval of a 309-image test set. This is **one seed**; Jeon et al. report a std of 4.22 for
+CDAN+E w/ FBR over 5 seeds, so the +10.36 from MT is not a stable estimate yet. The split follows Ferdi's recipe (516
+images per class, 6 : 2 : 2) but their image list is not published, so the 309 images are not guaranteed to be the same
+ones. The score is the teacher's (selection reads it); the final student scored 94.50 (CDAN+E: 85.11).
+
 ### 3.2 Ablation
 
 **Table 4.** Each Δ changes exactly one component between runs that share backbone and SAM model.
@@ -136,6 +158,8 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 | B   | CDAN+E                       | R50      | ViT-H ‡       | 92.95    |                                        |
 | B   | CDAN+E + MT                  | R50      | ViT-H ‡       | 98.50    | + MT: **+5.55**                        |
 | C   | CDAN+E + MT, uncapped source | R50      | ViT-H         | 77.86    | vs B: −20.64 (not single-component ††) |
+| E   | CDAN+E                       | R18      | ViT-H         | 84.79    |                                        |
+| E   | CDAN+E + MT                  | R18      | ViT-H         | 95.15    | + MT: **+10.36** (one seed)            |
 
 
 † ResNet-18 without FBR or adaptation, same split as A; output archived in `Experiments.ipynb` Part VI.1. ‡ SAM model from earlier notes (B: cache `fbr_h_cache`).
@@ -143,7 +167,7 @@ use raw PlantVillage images; ours use FBR. Per-class order healthy / rust / scab
 final *student* scored 96.82, quoted earlier; the teacher, which selection reads, 96.24. ‖ 90.03, quoted earlier, is this
 run's *student*; the teacher is 91.04. Its run read the ViT-H cache (`fbr_h_cache`, Part VI.3). †† C also selects on training loss and uses its own FBR cache.
 
-- **MT adds +2.2 to +6.1 points on top of CDAN+E in every paired run**, more when the starting point is weaker (ViT-B masks).
+- **MT adds +2.2 to +10.4 points on top of CDAN+E in every paired run**, more when the starting point is weaker (ViT-B masks; E's CDAN+E run, one seed).
 - **Mask quality matters more than backbone size**: ViT-H over ViT-B gives up to +4.34, ResNet-50 over ResNet-18 +1.30.
 - **Not run yet**: the FBR-free arms (`src_fbr`, `cdane_raw`, `src_raw`), so FBR's own gain is known only from Jeon et al.
 (+2.7 for CDAN+E).
@@ -175,7 +199,7 @@ The method needs a class-balanced source; multi-seed and FBR-free runs are neede
 
 ## Reproducing
 
-**Notebook (Colab, GPU).** [`notebooks/Experiments.ipynb`](notebooks/Experiments.ipynb) holds experiments A, B, C and D with their
+**Notebook (Colab, GPU).** [`notebooks/Experiments.ipynb`](notebooks/Experiments.ipynb) holds experiments A, B, C, D and E with their
 saved outputs, so every number above has its output there. Set `SAVE_DIR` in §2, then run the parts you need. `SAM_MODEL_TYPE` (`'vit_b'` | `'vit_h'`) selects the SAM model,
 its FBR cache and output folder. Runs write a JSON result, checkpoint every ten epochs and resume after a disconnect. The Kaggle
 token is read from Colab Secrets (`KAGGLE_API_TOKEN`) or the environment, never from the notebook.
@@ -186,6 +210,7 @@ token is read from Colab Secrets (`KAGGLE_API_TOKEN`) or the environment, never 
 | A (89.74 / 95.81 / 91.04; 94.08 / 96.24; R50 97.54) | Part I, then Part II (§5.3–5.7) | `vit_b` (cache `fbr_cache`) or `vit_h` (`fbr_h_cache`); R50 in §5.7; ViT-H R18 outputs and source only (60.40) in Part VI                     |
 | B (92.95 / 98.50)                                   | Part I, then Part III (§5.8)    | `vit_h`                                                                                                                                         |
 | C (77.86)                                           | Part VI.4 (archived output)     | `vit_h`, all 2550 PlantVillage apple images as source, ResNet-50, selection on training loss                                                     |
+| E (95.15; CDAN+E 84.79)                             | Part VII.1 (own runtime)        | `vit_h`, `FERDI_BG = 'target'`, `FERDI_SEEDS = [42]`, `FERDI_ARMS = ['cdane_mt_fbr']` (add `'cdane_fbr'` for the CDAN+E row); same cells as `Reproduce_Apple_Papers.ipynb` §1 |
 | D (80.23)                                           | Part IV (own runtime)           | `vit_h`, `PROTOCOL = 'transductive'`, `CPD_FILTER_DONE = True`, `exclude.txt` and `fbr_bg_keep.txt` on Drive, §8 with `RUN_ARMS = ['cdane_mt']` |
 
 
