@@ -106,6 +106,7 @@ class TrainConfig:
     weight_decay: float = 0.01
     grl_gamma: float = 10.0       # lambda schedule growth rate
     log_every: int = 10           # also the checkpoint interval
+    backbone: str = "resnet18"    # or "resnet50" (feature dim 2048; use a separate ckpt_dir)
 
 
 @dataclass(frozen=True)

@@ -13,28 +13,40 @@ import torchvision.models as tv_models
 
 
 class FeatureExtractor(nn.Module):
-    """ResNet-18 with the classification head removed. Output: 512-d.
+    """ResNet with the classification head removed. Output: 512-d (ResNet-18) or 2048-d (ResNet-50).
 
     Args:
         pretrained: Load ImageNet weights. Pass False when the weights are
             about to be overwritten (the teacher, and evaluation-only copies) —
             it avoids a download and, more importantly, consumes the same
             amount of RNG either way.
+        backbone: ``'resnet18'`` (default, all main results) or ``'resnet50'``.
+            A ResNet-50 state_dict does not load into a ResNet-18 model, so keep
+            checkpoints of the two in separate folders.
     """
 
-    def __init__(self, pretrained: bool = True):
+    _SPECS = {
+        "resnet18": (tv_models.resnet18, "ResNet18_Weights", 512),
+        "resnet50": (tv_models.resnet50, "ResNet50_Weights", 2048),
+    }
+
+    def __init__(self, pretrained: bool = True, backbone: str = "resnet18"):
         super().__init__()
-        weights = tv_models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
-        backbone = tv_models.resnet18(weights=weights)
-        self.net = nn.Sequential(*list(backbone.children())[:-1])
-        self.out_dim = 512
+        if backbone not in self._SPECS:
+            raise ValueError(f"backbone must be one of {sorted(self._SPECS)}, got {backbone!r}")
+        build, weights_name, out_dim = self._SPECS[backbone]
+        weights = getattr(tv_models, weights_name).IMAGENET1K_V1 if pretrained else None
+        net = build(weights=weights)
+        self.net = nn.Sequential(*list(net.children())[:-1])
+        self.backbone_name = backbone
+        self.out_dim = out_dim
 
     def forward(self, x):
         return self.net(x).flatten(1)
 
 
 class Classifier(nn.Module):
-    """Linear label classifier: 512 -> num_classes."""
+    """Linear label classifier: in_dim (512 for ResNet-18, 2048 for ResNet-50) -> num_classes."""
 
     def __init__(self, in_dim: int = 512, num_classes: int = 3):
         super().__init__()

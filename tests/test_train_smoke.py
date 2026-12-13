@@ -147,3 +147,24 @@ def test_baseline_never_updates_the_teacher():
     with torch.no_grad():
         g.fc.weight.add_(1.0)
     assert torch.allclose(before, g_t.fc.weight)
+
+
+def test_resnet50_backbone_dimensions():
+    phi = FeatureExtractor(pretrained=False, backbone="resnet50")
+    assert phi.out_dim == 2048
+    assert phi(torch.randn(2, 3, IMG, IMG)).shape == (2, 2048)
+    assert FeatureExtractor(pretrained=False).out_dim == 512      # default unchanged
+    with pytest.raises(ValueError):
+        FeatureExtractor(pretrained=False, backbone="vgg16")
+
+
+def test_teacher_follows_student_backbone():
+    phi = FeatureExtractor(pretrained=False, backbone="resnet50")
+    g = Classifier(phi.out_dim, N_CLASSES)
+    phi_t, g_t = create_teacher(phi, g, N_CLASSES, "cpu")
+    assert phi_t.out_dim == 2048 and g_t.fc.in_features == 2048
+
+
+def test_resnet50_mean_teacher_arm_completes(loaders):
+    result = _run(loaders, use_mt=True, backbone="resnet50")
+    assert 0.0 <= result.acc_selected <= 100.0

@@ -72,7 +72,9 @@ def create_teacher(
 
     `pretrained=False` because the weights are overwritten immediately.
     """
-    phi_t = FeatureExtractor(pretrained=False).to(device)
+    phi_t = FeatureExtractor(
+        pretrained=False, backbone=getattr(student_phi, "backbone_name", "resnet18")
+    ).to(device)
     g_t = Classifier(phi_t.out_dim, num_classes).to(device)
     phi_t.load_state_dict(student_phi.state_dict())
     g_t.load_state_dict(student_g.state_dict())

@@ -106,7 +106,7 @@ def train_arm(
     set_seed(seed)
 
     # (1) construction order, identical in both arms
-    phi = FeatureExtractor(pretrained=pretrained).to(device)
+    phi = FeatureExtractor(pretrained=pretrained, backbone=train_cfg.backbone).to(device)
     g = Classifier(phi.out_dim, num_classes).to(device)
     disc = CDANDisc(phi.out_dim, num_classes).to(device)
     grl = GradRevLayer().to(device)  # no parameters, consumes no RNG
@@ -289,7 +289,7 @@ def train_arm(
             "G": copy.deepcopy(sel_g.state_dict()),
         }
 
-    eval_phi = FeatureExtractor(pretrained=False).to(device)
+    eval_phi = FeatureExtractor(pretrained=False, backbone=train_cfg.backbone).to(device)
     eval_g = Classifier(eval_phi.out_dim, num_classes).to(device)
     eval_phi.load_state_dict(best_state["phi"])
     eval_g.load_state_dict(best_state["G"])
